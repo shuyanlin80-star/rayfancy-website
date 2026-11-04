@@ -119,6 +119,73 @@ const pages = [
   },
 ];
 
+// These paths are also published in sitemap.xml. Both /page and /page.html
+// are served, so use one stable URL for search and social previews.
+const seoDescriptions = {
+  "index.html": "RayFancy supplies wall switches, sockets, plugs, and electrical accessories to distributors, contractors, and OEM buyers. Ask about models, samples, and packaging.",
+  "products.html": "Explore RayFancy wall switches, sockets, plugs, power strips, and lighting accessories. Contact us to compare models for your market and project.",
+  "about.html": "Learn about RayFancy's wall switch and electrical accessory supply, factory communication, sample review, and OEM packaging support in Wenzhou, China.",
+  "contact.html": "Contact RayFancy about wall switches, sockets, plugs, samples, product documentation, OEM packaging, or a bulk order inquiry.",
+  "projects.html": "See how RayFancy product categories can support distributor catalogs and residential, commercial, and hospitality procurement discussions.",
+  "quality.html": "Review RayFancy's approach to sample confirmation, product checks, and model-specific documentation for wall switches and electrical accessories.",
+  "resources.html": "Request RayFancy product images, model references, sample details, and available documents for wall switches, sockets, plugs, and accessories.",
+  "privacy.html": "Read how RayFancy handles website visits and business inquiries about its wall switches and electrical accessories.",
+};
+
+function addSearchMetadata(html, name) {
+  const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1];
+  const description = seoDescriptions[name];
+  if (!title || !description) throw new Error(`Missing search metadata for ${name}`);
+  const pathName = name === "index.html" ? "/" : `/${name.slice(0, -5)}`;
+  const url = `https://${contact.domain}${pathName}`;
+  // Remove earlier generic tags (and the privacy page's existing canonical)
+  // before inserting one consistent set of page-specific metadata.
+  const cleaned = html
+    .replace(/<meta\s+name="description"[^>]*>\s*/gi, "")
+    .replace(/<meta\s+property="og:(?:title|description|type|url)"[^>]*>\s*/gi, "")
+    .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, "")
+    .replace(/href="\/(products|about|contact|projects|quality|resources|privacy)\.html(?=["#])/g, 'href="/$1');
+  const graph = name === "index.html" ? {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${url}#organization`, name: "RayFancy", url,
+        logo: `https://${contact.domain}/assets/brand/rayfancy-logo-full.png`,
+        email: contact.email, address: { "@type": "PostalAddress", addressLocality: "Wenzhou", addressRegion: "Zhejiang", addressCountry: "CN" } },
+      { "@type": "WebSite", "@id": `${url}#website`, name: "RayFancy", url,
+        publisher: { "@id": `${url}#organization` } },
+    ],
+  } : null;
+  const tags = [
+    `<meta name="description" content="${description}">`,
+    `<link rel="canonical" href="${url}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="RayFancy">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta name="twitter:card" content="summary">`,
+    ...(graph ? [`<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, "\\u003c")}</script>`] : []),
+  ].join("\n");
+  return cleaned.replace("</head>", `${tags}\n</head>`);
+}
+
+function addProductBuyerGuide(html) {
+  const guide = `<section class="py-section-gap bg-off-white" aria-labelledby="rayfancy-buyer-guide">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+<p class="font-label-caps text-label-caps text-heritage-gold mb-5">BUYER GUIDE</p>
+<h2 id="rayfancy-buyer-guide" class="font-headline-lg text-headline-lg text-obsidian-black mb-6">How to select switches and sockets for your market</h2>
+<div class="grid md:grid-cols-3 gap-8">
+<div><h3 class="font-headline-md text-headline-md text-obsidian-black mb-4">What details should I send?</h3><p class="font-body-md text-body-md text-slate-gray">Tell us the target market, product type, required socket or plug format, quantity plan, and preferred finish or packaging. We can then narrow the models for review.</p></div>
+<div><h3 class="font-headline-md text-headline-md text-obsidian-black mb-4">Can I review a sample first?</h3><p class="font-body-md text-body-md text-slate-gray">Ask about samples for the models you are considering. Appearance, basic function, model details, and packaging direction can be discussed before a bulk order.</p></div>
+<div><h3 class="font-headline-md text-headline-md text-obsidian-black mb-4">How do I check compliance?</h3><p class="font-body-md text-body-md text-slate-gray">Share the destination market and required standard. Request the available specifications and documents for the exact model, then verify suitability before ordering.</p></div>
+</div>
+<a class="inline-block mt-10 bg-primary text-on-primary font-label-caps text-label-caps px-8 py-4 tracking-widest hover:bg-heritage-gold transition-colors" href="/contact">ASK ABOUT A MODEL</a>
+</div>
+</section>`;
+  if (!html.includes("<footer")) throw new Error("Product page footer not found");
+  return html.replace("<footer", `${guide}\n<footer`);
+}
+
 function replaceImages(html, images) {
   let index = 0;
   return html.replace(/src="https:\/\/lh3\.googleusercontent\.com\/aida-public\/[^"]+"/g, () => {
@@ -880,7 +947,7 @@ ${nav}
 </div>
 <div class="rayfancy-policy-section">
 <h2>12. Contact Us &amp; Data Request Response</h2>
-<p>For privacy questions, data requests, or marketing opt-out requests, contact our privacy contact at <a class="text-[#8a6d2f] underline" href="mailto:privacy@rayfancy-pro.com">privacy@rayfancy-pro.com</a>. You may also contact us at <a class="text-[#8a6d2f] underline" href="mailto:${contact.email}">${contact.email}</a> or through WhatsApp: <a class="text-[#8a6d2f] underline" href="${contact.whatsapp1}">${contact.phone1}</a>, <a class="text-[#8a6d2f] underline" href="${contact.whatsapp2}">${contact.phone2}</a>, <a class="text-[#8a6d2f] underline" href="${contact.whatsapp3}">${contact.phone3}</a>.</p>
+<p>For privacy questions, data requests, or marketing opt-out requests, contact us at <a class="text-[#8a6d2f] underline" href="mailto:${contact.email}">${contact.email}</a>. You may also contact us through WhatsApp: <a class="text-[#8a6d2f] underline" href="${contact.whatsapp1}">${contact.phone1}</a>, <a class="text-[#8a6d2f] underline" href="${contact.whatsapp2}">${contact.phone2}</a>, <a class="text-[#8a6d2f] underline" href="${contact.whatsapp3}">${contact.phone3}</a>.</p>
 <p>We aim to respond to verified privacy requests within 30 days, or within the timeframe required by applicable law. If more time is needed because of request complexity or legal requirements, we will inform you when required.</p>
 </div>
 </div>
@@ -1626,9 +1693,10 @@ async function buildPage(page) {
 
 const builtPages = new Map();
 for (const page of pages) {
-  builtPages.set(page.out, await buildPage(page));
+  const html = await buildPage(page);
+  builtPages.set(page.out, addSearchMetadata(page.out === "products.html" ? addProductBuyerGuide(html) : html, page.out));
 }
-builtPages.set("privacy.html", buildPrivacyPage());
+builtPages.set("privacy.html", addSearchMetadata(buildPrivacyPage(), "privacy.html"));
 
 for (const [name, html] of builtPages) {
   if (!/RAYFANCY|RayFancy/.test(html) || !html.includes("bg-primary")) {
@@ -1656,6 +1724,23 @@ if (!checkOnly) {
     await writePageWithCleanUrl(name, html);
   }
   await writeFile(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://www.rayfancy-pro.com/sitemap.xml\n");
+  await writeFile(path.join(dist, "llms.txt"), [
+    "# RayFancy",
+    "",
+    "> RayFancy supplies wall switches, sockets, plugs, power strips, and electrical accessories to distributors, contractors, and OEM buyers. Confirm specifications and documents for the exact model and destination market.",
+    "",
+    "## Main pages",
+    "- [Home](https://www.rayfancy-pro.com/)",
+    "- [Products and buyer guide](https://www.rayfancy-pro.com/products)",
+    "- [Quality and documentation](https://www.rayfancy-pro.com/quality)",
+    "- [Resources](https://www.rayfancy-pro.com/resources)",
+    "- [About RayFancy](https://www.rayfancy-pro.com/about)",
+    "- [Contact](https://www.rayfancy-pro.com/contact)",
+    "",
+    "## Contact",
+    "- Email: rayfancycn@gmail.com",
+    "",
+  ].join("\n"));
   await writeFile(path.join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://www.rayfancy-pro.com/</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/products</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/about</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/contact</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/projects</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/quality</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/resources</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/privacy</loc></url>\n</urlset>\n`);
 }
 
