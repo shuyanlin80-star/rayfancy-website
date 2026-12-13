@@ -1,6 +1,37 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  MODULAR_118_INSERTS,
+  PRODUCT_SPEC_MATRIX,
+  applySeoAndGeoOptimization,
+  buildLlmsFullTxt,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSitemapXml,
+} from "./seo-geo.mjs";
+import {
+  buildPrintableCatalogHtml,
+  injectGlobalConversionEnhancements,
+  upgradeAboutPageButtons,
+  upgradeContactPageConversion,
+  upgradeHomeInquiryForm,
+  upgradeHomepageFactoryAndCollections,
+  upgradeProductsPage,
+  upgradeProjectsPageFilters,
+  upgradeQualityPage,
+  upgradeResourcesPage,
+} from "./ux-conversion.mjs";
+import {
+  buildImageDimensionsMap,
+  injectImageDimensions,
+  inlineMaterialSymbolsAsSvg,
+  promoteDataAltAndOpaquePngs,
+} from "./perf-assets.mjs";
+import {
+  compileStaticTailwindForSite,
+  stripTailwindCdnAndLinkCompiledCss,
+} from "./compile-tailwind.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -1526,11 +1557,18 @@ async function removeOriginalLargeImagesFromDist() {
     path.join(dist, "assets/products"),
     path.join(dist, "assets/company"),
   ];
+  const replacedOpaquePngs = new Set([
+    "privacy-hero-secure-inquiry-20260702.png",
+    "a8-series-wall-switch-lzk02871.png",
+  ]);
   for (const dir of dirs) {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const entry of entries) {
       const ext = path.extname(entry.name).toLowerCase();
-      if (entry.isFile() && (ext === ".jpg" || ext === ".jpeg")) {
+      if (
+        entry.isFile() &&
+        (ext === ".jpg" || ext === ".jpeg" || replacedOpaquePngs.has(entry.name))
+      ) {
         await rm(path.join(dir, entry.name));
       }
     }
@@ -1624,11 +1662,45 @@ async function buildPage(page) {
   return html;
 }
 
+const productsData = JSON.parse(
+  await readFile(path.join(root, "data/products.json"), "utf8")
+);
+const getImageDimensions = await buildImageDimensionsMap(publicDir);
+
+async function postProcessBuiltPage(rawHtml, name) {
+  let html = rawHtml;
+  if (name === "index.html") {
+    html = upgradeHomepageFactoryAndCollections(html, contact);
+    html = upgradeHomeInquiryForm(html, contact);
+  }
+  if (name === "contact.html") html = upgradeContactPageConversion(html);
+  if (name === "about.html") html = upgradeAboutPageButtons(html);
+  if (name === "quality.html") html = upgradeQualityPage(html);
+  if (name === "projects.html") html = upgradeProjectsPageFilters(html);
+  if (name === "resources.html") html = upgradeResourcesPage(html);
+  if (name === "products.html") html = upgradeProductsPage(html, productsData);
+
+  html = injectGlobalConversionEnhancements(html, contact);
+  html = useOptimizedAssetImages(html);
+  html = promoteDataAltAndOpaquePngs(html);
+  html = addImagePerformanceHints(html);
+  html = applySeoAndGeoOptimization(html, name, contact);
+  html = inlineMaterialSymbolsAsSvg(html);
+  html = await injectImageDimensions(html, getImageDimensions);
+  return html;
+}
+
 const builtPages = new Map();
 for (const page of pages) {
-  builtPages.set(page.out, await buildPage(page));
+  const rawHtml = await buildPage(page);
+  builtPages.set(page.out, await postProcessBuiltPage(rawHtml, page.out));
 }
-builtPages.set("privacy.html", buildPrivacyPage());
+builtPages.set("privacy.html", await postProcessBuiltPage(buildPrivacyPage(), "privacy.html"));
+
+const compiledTailwindCss = compileStaticTailwindForSite(builtPages);
+for (const [name, html] of builtPages) {
+  builtPages.set(name, stripTailwindCdnAndLinkCompiledCss(html));
+}
 
 for (const [name, html] of builtPages) {
   if (!/RAYFANCY|RayFancy/.test(html) || !html.includes("bg-primary")) {
@@ -1652,11 +1724,23 @@ if (!checkOnly) {
   await mkdir(dist, { recursive: true });
   await cp(publicDir, dist, { recursive: true });
   await removeOriginalLargeImagesFromDist();
+  await writeFile(path.join(dist, "assets/site-tailwind.css"), compiledTailwindCss);
   for (const [name, html] of builtPages) {
     await writePageWithCleanUrl(name, html);
   }
-  await writeFile(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://www.rayfancy-pro.com/sitemap.xml\n");
-  await writeFile(path.join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://www.rayfancy-pro.com/</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/products</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/about</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/contact</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/projects</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/quality</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/resources</loc></url>\n  <url><loc>https://www.rayfancy-pro.com/privacy</loc></url>\n</urlset>\n`);
+  await mkdir(path.join(dist, "downloads"), { recursive: true });
+  await writeFile(
+    path.join(dist, "downloads/RayFancy-B2B-Product-Catalog-Overview.html"),
+    buildPrintableCatalogHtml(productsData, PRODUCT_SPEC_MATRIX, contact, MODULAR_118_INSERTS)
+  );
+  await cp(
+    path.join(publicDir, "assets/brand/rayfancy-logo-mark.png"),
+    path.join(dist, "favicon.ico")
+  );
+  await writeFile(path.join(dist, "robots.txt"), buildRobotsTxt(contact));
+  await writeFile(path.join(dist, "sitemap.xml"), buildSitemapXml(contact));
+  await writeFile(path.join(dist, "llms.txt"), buildLlmsTxt(contact));
+  await writeFile(path.join(dist, "llms-full.txt"), buildLlmsFullTxt(contact));
 }
 
 console.log(checkOnly ? "Build check passed." : "Site built to dist from Stitch templates.");

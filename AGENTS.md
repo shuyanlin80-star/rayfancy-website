@@ -89,3 +89,11 @@ RFCweb
 - 不夸大，不乱承诺。
 - 如果有多种路线，先推荐最省钱、最容易维护的一条。
 - 每一步尽量解释“为什么这么做”。
+
+## 日常运维与变更红线（接手管理阶段）
+
+- **禁止手工修改 `dist/`**：`dist/` 是构建产物目录，每次运行 `npm run build` 都会被删除重建；所有页面、文案、SEO/GEO 配置必须修改源文件（如 `scripts/build-site.mjs`、`src/stitch/` 模板、`public/`）。
+- **注意未接入的历史文件**：`src/styles/site.css`、`src/scripts/site.js` 当前未被构建脚本引用；`data/products.json` 若未接入页面渲染逻辑，单独修改不会自动更新页面展示。
+- **B2B 内容合规与真实性**：面向海外采购客户的产品型号、技术参数、认证资质（如 CE/UL/ISO/RoHS）、检测数据、工程案例、样品与交期承诺，必须以业务负责人确认的事实为准，严禁在文案、结构化数据（Schema）或 `llms.txt` 中自行编造未经核实的认证、虚构案例或无效邮箱。
+- **询盘链路与密钥安全**：表单接口为 `functions/api/inquiry.js`（Turnstile 验证 → Cloudflare D1 `DB` 入库 → Resend 邮件通知）。严禁将 API 密钥、私钥或真实客户询盘记录写入代码仓库。
+- **修改与上线流程**：每次改动后必须先运行 `npm run check`、`npm run build`（及 SEO/GEO 检查脚本）验证无误；未经用户明确确认，不擅自 `git push` 到远程生产分支触发线上部署。

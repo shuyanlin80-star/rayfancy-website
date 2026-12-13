@@ -9,6 +9,10 @@ const sourceRoot = path.join(root, "public/assets");
 const outputRoot = path.join(sourceRoot, "optimized");
 const imageDirs = ["products", "company"];
 const imageExts = new Set([".jpg", ".jpeg"]);
+const opaquePngsToJpeg = new Set([
+  "company/privacy-hero-secure-inquiry-20260702.png",
+  "products/a8-series-wall-switch-lzk02871.png",
+]);
 const maxDimension = 1800;
 const jpegQuality = "72";
 
@@ -36,22 +40,27 @@ async function walk(dir) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       files.push(...await walk(full));
-    } else if (imageExts.has(path.extname(entry.name).toLowerCase())) {
-      files.push(full);
+    } else {
+      const rel = path.relative(sourceRoot, full).replace(/\\/g, "/");
+      if (imageExts.has(path.extname(entry.name).toLowerCase()) || opaquePngsToJpeg.has(rel)) {
+        files.push(full);
+      }
     }
   }
   return files;
 }
 
 async function optimizeImage(source) {
-  const relative = path.relative(sourceRoot, source);
-  const target = path.join(outputRoot, relative);
+  const relative = path.relative(sourceRoot, source).replace(/\\/g, "/");
+  const isOpaquePng = opaquePngsToJpeg.has(relative);
+  const outRelative = isOpaquePng ? relative.replace(/\.png$/i, ".jpg") : relative;
+  const target = path.join(outputRoot, outRelative);
   const targetDir = path.dirname(target);
   const ext = path.extname(source).toLowerCase();
   await mkdir(targetDir, { recursive: true });
 
   const args = ["-Z", String(maxDimension)];
-  if (ext === ".jpg" || ext === ".jpeg") {
+  if (ext === ".jpg" || ext === ".jpeg" || isOpaquePng) {
     args.push("-s", "format", "jpeg", "-s", "formatOptions", jpegQuality);
   }
   args.push(source, "--out", target);
