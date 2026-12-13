@@ -479,6 +479,7 @@ export function applySeoAndGeoOptimization(html, name, contact) {
   const metaBlock = [
     `<meta name="description" content="${escapeAttr(config.description)}">`,
     `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">`,
+    `<meta name="msvalidate.01" content="85918C6CCDB97DD0DB3D6AE539C260DB">`,
     `<link rel="canonical" href="${escapeAttr(canonicalUrl)}">`,
     `<link rel="icon" type="image/png" href="/assets/brand/rayfancy-logo-mark.png">`,
     `<link rel="apple-touch-icon" href="/assets/brand/rayfancy-logo-mark.png">`,
