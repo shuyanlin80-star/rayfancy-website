@@ -1,6 +1,6 @@
 // UX, B2B Conversion, Live Filtering & 13-SKU Product Integration Module (P0 + P1 + P3 Catalog)
 
-function esc(value) {
+export function esc(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
@@ -8,7 +8,7 @@ function esc(value) {
     .replace(/>/g, "&gt;");
 }
 
-function inquiryUrl(product, type = "") {
+export function inquiryUrl(product, type = "") {
   const params = new URLSearchParams();
   if (product) params.set("product", product);
   if (type) params.set("type", type);
@@ -27,7 +27,7 @@ export function upgradeHomepageFactoryAndCollections(html, contact) {
 <div class="relative z-10 max-w-container-max mx-auto px-margin-desktop w-full pt-24 pb-16 my-auto">
 <div class="max-w-2xl rayfancy-hero-copy rayfancy-home-hero-copy">
 <span class="inline-block font-label-caps text-label-caps text-heritage-gold mb-5 tracking-[0.2em] uppercase">WENZHOU FACTORY-DIRECT MANUFACTURER · US STANDARD 118</span>
-<h1 class="font-display-lg text-display-lg md:text-[76px] mb-6 leading-tight">Tactile Excellence.<br/>Direct From Our Factory.</h1>
+<h1 class="font-display-lg text-display-lg md:text-[76px] mb-6 leading-tight">118 Wall Switches<br/>and Sockets</h1>
 <p class="font-body-lg text-body-lg text-slate-gray mb-8 max-w-xl">
 Manufactured at our Binhai Industrial Zone facility in Wenzhou, China: in-house mold tooling, Haitian CNC injection, copper-alloy stamping, and 8-step quality inspection for US Standard 118 switches, 15A/125V sockets, and SKD/OEM orders.
 </p>
@@ -1024,6 +1024,7 @@ ${ch.colors
 <span class="text-xs text-slate-gray">${esc(ch.titleEs)}</span>
 </div>
 <h2 class="font-headline-lg text-2xl md:text-3xl font-semibold text-obsidian-black mb-3">${esc(ch.title)}</h2>
+<p style="margin:12px 0 20px;text-decoration:underline"><a href="/${ch.key}-switches-sockets">Compare ${ch.key.toUpperCase()} models</a> · <a lang="es" href="/es-${ch.key}-interruptores-tomacorrientes">Ver modelos en español</a></p>
 <p class="text-sm text-slate-gray max-w-2xl mb-5">${esc(ch.desc)}</p>
 ${colorControlHtml}
 </div>
@@ -1068,7 +1069,7 @@ ${cardsHtml}
 <div class="relative z-10 max-w-container-max mx-auto px-margin-desktop w-full">
 <div class="max-w-2xl rayfancy-hero-copy">
 <span class="font-label-caps text-label-caps text-heritage-gold tracking-[0.2em] mb-5 block uppercase">PRODUCT COLLECTIONS</span>
-<h1 class="font-display-lg text-display-lg text-obsidian-black mb-6 leading-tight">Modular Precision.<br/>Built for Trade Supply.</h1>
+<h1 class="font-display-lg text-display-lg text-obsidian-black mb-6 leading-tight">118 Series<br/>Switches and Sockets</h1>
 <p class="font-body-lg text-body-lg text-slate-gray max-w-xl mb-10">Factory-direct US Standard 118 wall switches, 15A/125V sockets, USB-A + Type-C outlets, and SKD modular components engineered for global distributors, project contractors, and OEM programs.</p>
 <div class="flex flex-col sm:flex-row gap-4">
 <a href="/downloads/RayFancy-US-118-Series-Catalog.pdf" target="_blank" rel="noopener" class="bg-obsidian-black text-white px-8 py-4 font-label-caps text-label-caps uppercase tracking-widest hover:bg-heritage-gold transition-all duration-300 text-center">Download PDF Catalog</a>

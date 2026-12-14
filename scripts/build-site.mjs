@@ -1,3 +1,5 @@
+import { seriesPages } from "./series.mjs";
+import { PAGE_SEO_CONFIG } from "./seo-geo.mjs";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,7 +61,7 @@ const pages = [
     out: "index.html",
     root: stitchRoot3,
     src: "code.html",
-    title: "RayFancy | Wall Switches for Global Project Supply",
+    title: "118 Wall Switch and Socket Manufacturer in China | RayFancy",
     active: "home",
     images: [
       "/assets/brand/rayfancy-logo-full.png",
@@ -75,7 +77,7 @@ const pages = [
   {
     out: "products.html",
     src: "our_collections_tradition_hardware/code.html",
-    title: "RayFancy Collections | Switches, Sockets, Plugs",
+    title: "118 Wall Switches and Sockets for Distributors | RayFancy",
     active: "products",
     images: [
       "/assets/products/a6-1gang-switch.jpg",
@@ -115,7 +117,7 @@ const pages = [
     out: "projects.html",
     root: stitchRoot2,
     src: "rayfancy_global_projects_case_studies/code.html",
-    title: "RayFancy Global Projects | Case Studies",
+    title: "118 Switch and Socket Applications | RayFancy",
     active: "projects",
     images: [
       "/assets/company/office.jpg",
@@ -1680,6 +1682,11 @@ async function postProcessBuiltPage(rawHtml, name) {
   if (name === "resources.html") html = upgradeResourcesPage(html);
   if (name === "products.html") html = upgradeProductsPage(html, productsData);
 
+  if (name === "projects.html") {
+    html = html.replaceAll("Case Studies","Applications").replaceAll("Global Project Portfolio","Switch and Socket Applications")
+      .replaceAll("Portfolio Selection","Applications by Channel")
+      .replaceAll("Browse our curated installations by industry sector.","Compare product options by sector.");
+  }
   html = injectGlobalConversionEnhancements(html, contact);
   html = useOptimizedAssetImages(html);
   html = promoteDataAltAndOpaquePngs(html);
@@ -1691,6 +1698,11 @@ async function postProcessBuiltPage(rawHtml, name) {
 }
 
 const builtPages = new Map();
+const series = seriesPages(productsData, contact.domain);
+for (const [name, page] of Object.entries(series)) {
+  PAGE_SEO_CONFIG[name] = page.config;
+  builtPages.set(name, await postProcessBuiltPage(page.html, name));
+}
 for (const page of pages) {
   const rawHtml = await buildPage(page);
   builtPages.set(page.out, await postProcessBuiltPage(rawHtml, page.out));
@@ -1737,6 +1749,26 @@ if (!checkOnly) {
     path.join(publicDir, "assets/brand/rayfancy-logo-mark.png"),
     path.join(dist, "favicon.ico")
   );
+  // Cloudflare Pages uses the root 404 file to avoid SPA fallback on missing URLs.
+  await writeFile(path.join(dist, "404.html"), `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Page not found | RayFancy</title>
+<style>
+body{margin:0;background:#faf9f6;color:#1c1d18;font:17px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:12vh auto;padding:0 6vw}
+strong{letter-spacing:.12em;color:#785b28}
+h1{font:normal clamp(36px,6vw,62px)/1.15 Georgia,serif}
+a{color:inherit;text-underline-offset:4px}
+nav{display:flex;gap:24px;flex-wrap:wrap;margin:36px 0}
+</style></head><body><main>
+<strong>RAYFANCY / 404</strong>
+<h1>Page not found</h1>
+<p>Check the address or find your switch or socket in our product catalog.</p>
+<p lang="es">No encontramos esta página. Consulte el catálogo de interruptores y tomacorrientes.</p>
+<nav><a href="/products">Product catalog</a><a href="/downloads/RayFancy-US-118-Series-Catalog.pdf" lang="es">Catálogo (PDF)</a>
+<a href="/">Home</a></nav></main></body></html>`);
   await writeFile(path.join(dist, "robots.txt"), buildRobotsTxt(contact));
   await writeFile(path.join(dist, "sitemap.xml"), buildSitemapXml(contact));
   await writeFile(path.join(dist, "llms.txt"), buildLlmsTxt(contact));

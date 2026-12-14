@@ -9,7 +9,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(__dirname, "../dist");
 const BASE_URL = "https://www.rayfancy-pro.com";
 
+import { seriesPages } from "./series.mjs";
+const series = seriesPages(JSON.parse(await readFile(path.resolve(dist, "../data/products.json"), "utf8")), new URL(BASE_URL).host);
 const PAGES = [
+  ...Object.keys(series),
   "index.html",
   "products.html",
   "about.html",
@@ -61,8 +64,21 @@ for (const page of PAGES) {
   const expectedPath = page === "index.html" ? "/" : `/${page.slice(0, -5)}`;
   const expectedCanonical = `${BASE_URL}${expectedPath}`;
 
-  if (!/<html[^>]*\blang="en"/i.test(html)) {
-    errors.push(`[${page}] Missing lang="en" attribute on <html>.`);
+  const config = series[page]?.config;
+  if (config) {
+    const catalog = await readFile(path.join(dist,"products.html"), "utf8");
+    if (!catalog.includes('href="'+config.path+'"')) errors.push("Missing catalog link "+page);
+    for (const lang of ["en","es","x-default"]) {
+      const target = Object.values(series).find(s=>s.config.lang===(lang==="es"?"es":"en") && s.config.breadcrumbName===config.breadcrumbName);
+      if (!html.includes(`hreflang="${lang}" href="${BASE_URL}${target.config.path}"`)) errors.push("Bad hreflang "+page);
+    }
+    for (const m of config.models) {
+      if (!html.includes('id="'+m.slug+'"') || !html.includes(expectedCanonical+'#'+m.slug)) errors.push("Missing model "+m.slug);
+    }
+    if (html.split("/contact?product=").length-1 < config.models.length) errors.push("Missing inquiries "+page);
+  }
+  if (!html.match(/<html[^>]*lang="([^"]+)"/i) || html.match(/<html[^>]*lang="([^"]+)"/i)[1] !== (config?.lang || "en")) {
+    errors.push(`[${page}] Incorrect lang attribute on <html>.`);
   }
 
   const titles = [...html.matchAll(/<title>([\s\S]*?)<\/title>/gi)].map((m) => m[1].trim());
@@ -224,6 +240,10 @@ if (await exists(path.join(dist, "robots.txt"))) {
   }
 }
 
+const errorPage = await readFile(path.join(dist, "404.html"), "utf8");
+if (!errorPage.includes('content="noindex,follow"') || !errorPage.includes('href="/products"')) {
+  errors.push("[404.html] Missing noindex or catalog navigation.");
+}
 if (await exists(path.join(dist, "sitemap.xml"))) {
   const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
   const urlCount = [...sitemap.matchAll(/<loc>/g)].length;

@@ -1,7 +1,10 @@
 // SEO & GEO (Generative Engine Optimization) build module for RayFancy.
 // Aligned with the official RayFancy US Standard 118 Modular System Catalog (A8, 118 A6, A5, A2, 118 SKD & Accessories).
 
-export const LAST_MODIFIED_DATE = "2026-12-13";
+export const LAST_MODIFIED_DATE = "2026-12-14";
+function modified(config) {
+  return config.models || ["/", "/products", "/projects"].includes(config.path) ? LAST_MODIFIED_DATE : "2026-12-13";
+}
 
 export const B2B_PROCUREMENT_FAQS = [
   {
@@ -346,8 +349,8 @@ function buildJsonLdGraph({ name, title, config, contact }) {
     url: pageUrl,
     name: title,
     description: config.description,
-    inLanguage: "en",
-    dateModified: LAST_MODIFIED_DATE,
+    inLanguage: config.lang || "en",
+    dateModified: modified(config),
     isPartOf: { "@id": websiteId },
     about: { "@id": orgId },
     primaryImageOfPage: {
@@ -366,7 +369,7 @@ function buildJsonLdGraph({ name, title, config, contact }) {
         {
           "@type": "ListItem",
           position: 1,
-          name: "Home",
+          name: config.lang === "es" ? "Inicio" : "Home",
           item: `${baseUrl}/`,
         },
         {
@@ -379,6 +382,14 @@ function buildJsonLdGraph({ name, title, config, contact }) {
     });
   }
 
+  if (config.models) {
+    graph.push({
+      "@type": "ItemList", numberOfItems: config.models.length,
+      itemListElement: config.models.map((model, idx) => ({
+        "@type":"ListItem", position:idx+1, name:model.name, url:pageUrl+"#"+model.slug
+      }))
+    });
+  }
   if (name === "products.html") {
     graph.push({
       "@type": "ItemList",
@@ -391,7 +402,7 @@ function buildJsonLdGraph({ name, title, config, contact }) {
         position: idx + 1,
         name: item.series,
         description: `${item.application}. Structure: ${item.materials}. Colors: ${item.finishes}. Range: ${item.support}.`,
-        url: `${pageUrl}#verified-models`,
+        url: baseUrl + (Object.values(PAGE_SEO_CONFIG).find(c => c.lang === "en" && item.series.includes(c.breadcrumbName+" Series"))?.path || (item.series.startsWith("118 Modular") ? "/products#modular-118-system" : "/products#other-accessories")),
       })),
     });
 
@@ -487,7 +498,7 @@ export function applySeoAndGeoOptimization(html, name, contact) {
     `<link rel="alternate" type="text/plain" href="${baseUrl}/llms-full.txt" title="RayFancy Full LLM Reference">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="RayFancy">`,
-    `<meta property="og:locale" content="en_US">`,
+    `<meta property="og:locale" content="${config.lang === "es" ? "es_419" : "en_US"}">`,
     `<meta property="og:title" content="${escapeAttr(title)}">`,
     `<meta property="og:description" content="${escapeAttr(config.description)}">`,
     `<meta property="og:url" content="${escapeAttr(canonicalUrl)}">`,
@@ -541,7 +552,7 @@ export function buildSitemapXml(contact) {
   const urls = Object.values(PAGE_SEO_CONFIG)
     .map(
       (cfg) =>
-        `  <url>\n    <loc>${baseUrl}${cfg.path}</loc>\n    <lastmod>${LAST_MODIFIED_DATE}</lastmod>\n  </url>`
+        `  <url>\n    <loc>${baseUrl}${cfg.path}</loc>\n    <lastmod>${modified(cfg)}</lastmod>\n  </url>`
     )
     .join("\n");
 
@@ -552,6 +563,7 @@ export function buildLlmsTxt(contact) {
   const base = `https://${contact.domain}`;
   return [
     "# RayFancy",
+    ...seriesLinks(base),
     "",
     "> RayFancy is a Wenzhou, China factory-direct manufacturer and B2B exporter of US Standard 118 modular wall switches and 15A/125V wall sockets (Interruptores y Tomacorrientes Estándar Americano Serie 118) across 4 core series — A8 Frameless PC Skin, 118 A6 Classic Curved PC, A5 Slim Flat PC (USB-A + Type-C), and A2 Wire Drawing Brushed Metal — plus separate 118 SKD face frames & function modules and electrical accessories.",
     "",
@@ -578,6 +590,11 @@ export function buildLlmsTxt(contact) {
   ].join("\n");
 }
 
+function seriesLinks(base) {
+  return Object.values(PAGE_SEO_CONFIG).filter(c => c.models).map(c =>
+    `- [${c.breadcrumbName} · ${c.lang}](${base}${c.path}): ${c.description}`);
+}
+
 export function buildLlmsFullTxt(contact) {
   const base = `https://${contact.domain}`;
   const tableRows = PRODUCT_SPEC_MATRIX.map(
@@ -598,6 +615,7 @@ export function buildLlmsFullTxt(contact) {
     "> Factory-direct US Standard 118 modular wall switches & 15A/125V sockets (Interruptores y Tomacorrientes Estándar Americano Serie 118) from Wenzhou, Zhejiang, China. Prepared for Americas, LATAM, and global distributors, project contractors, and SKD/OEM buyers.",
     "",
     `Last Updated: ${LAST_MODIFIED_DATE}`,
+    ...seriesLinks(base),
     `Canonical Website: ${base}/`,
     "",
     "## 1. System Standard & How to Read Model Codes",
