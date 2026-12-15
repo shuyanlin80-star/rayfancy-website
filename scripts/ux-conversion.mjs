@@ -1083,7 +1083,9 @@ ${cardsHtml}
 </section>
 
 <!-- Section 2: Slim Sticky Bar with Collapsible Product Selection Drawer (Hidden by Default) -->
-<nav aria-label="USB buying guides" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;padding:20px 5%;text-decoration:underline;text-underline-offset:4px">
+<nav aria-label="Outlet buying guides" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;padding:20px 5%;text-decoration:underline;text-underline-offset:4px">
+<a href="/duplex-outlets-15a-125v">15 A / 125 V duplex outlets without USB</a>
+<a lang="es" href="/es-tomacorriente-doble-15a-125v">Tomacorrientes dobles de 15 A y 125 V sin USB</a>
 <a href="/double-wall-outlets-usb-a-usb-c">Compare double outlets with USB-A and USB-C</a>
 <a lang="es" href="/es-tomacorriente-doble-usb-a-tipo-c">Comparar tomacorrientes dobles con USB-A y tipo C</a>
 </nav>
