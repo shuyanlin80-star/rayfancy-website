@@ -3,7 +3,7 @@
 
 export const LAST_MODIFIED_DATE = "2026-12-15";
 function modified(config) {
-  if (config.models || ["/products","/privacy"].includes(config.path)) return LAST_MODIFIED_DATE;
+  if (config.models || ["/products","/privacy","/contact"].includes(config.path)) return LAST_MODIFIED_DATE;
   return ["/","/projects"].includes(config.path) ? "2026-12-14" : "2026-12-13";
 }
 

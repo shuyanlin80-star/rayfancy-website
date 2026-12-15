@@ -8,10 +8,11 @@ export function esc(value) {
     .replace(/>/g, "&gt;");
 }
 
-export function inquiryUrl(product, type = "") {
+export function inquiryUrl(product, type = "", lang = "en") {
   const params = new URLSearchParams();
   if (product) params.set("product", product);
   if (type) params.set("type", type);
+  if (lang === "es") params.set("lang", "es");
   return `/contact?${params.toString()}#trade-inquiry`;
 }
 
@@ -489,7 +490,9 @@ export function upgradeContactPageConversion(html) {
         badge.className = 'p-4 bg-off-white border-l-4 border-heritage-gold text-sm text-obsidian-black';
         form.prepend(badge);
       }
-      badge.textContent = 'Selected inquiry item: ' + product + ' - share your target market and quantity below.';
+      badge.textContent = form.lang === 'es'
+        ? 'Modelo seleccionado: ' + product + '. Indique el mercado de destino y la cantidad estimada.'
+        : 'Selected inquiry item: ' + product + ' - share your target market and quantity below.';
     }
     if (type && typeSelect) {
       for (const opt of typeSelect.options) {
@@ -519,7 +522,7 @@ export function upgradeContactPageConversion(html) {
     });
   });
 
-  if (messageInput && !messageInput.placeholder.includes('market')) {
+  if (form.lang !== 'es' && messageInput && !messageInput.placeholder.includes('market')) {
     messageInput.placeholder = 'Share target country/standard, socket or switch series, finish, OEM packaging need, and quantity plan.';
   }
 })();
@@ -1512,20 +1515,21 @@ export function injectGlobalConversionEnhancements(html, contact) {
   @media print{.rayfancy-float-widget{display:none!important;}}
 </style>`;
 
+  const spanishPage = html.includes('<html lang="es"');
   const floatHtml = `<!-- Global B2B Quick Contact & WhatsApp Widget -->
 <details class="rayfancy-float-widget">
-<summary aria-label="Quick WhatsApp and Trade Inquiry">
+<summary aria-label="${spanishPage?"WhatsApp y consultas comerciales":"Quick WhatsApp and Trade Inquiry"}">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5A27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92z"/></svg>
-<span>WhatsApp / Inquiry</span>
+<span>${spanishPage?"WhatsApp / Consultas":"WhatsApp / Inquiry"}</span>
 </summary>
 <div class="rayfancy-float-panel">
-<p class="rayfancy-float-title">Wenzhou Export Desk</p>
-<p class="rayfancy-float-sub">Chat with RayFancy sales on WhatsApp or send a model inquiry.</p>
-<a class="rayfancy-float-link" href="${esc(contact.whatsapp1)}" target="_blank" rel="noopener" data-track-event="whatsapp_click_1"><span>WhatsApp Sales 1</span><span>${esc(contact.phone1)}</span></a>
-<a class="rayfancy-float-link" href="${esc(contact.whatsapp2)}" target="_blank" rel="noopener" data-track-event="whatsapp_click_2"><span>WhatsApp Sales 2</span><span>${esc(contact.phone2)}</span></a>
-<a class="rayfancy-float-link" href="${esc(contact.whatsapp3)}" target="_blank" rel="noopener" data-track-event="whatsapp_click_3"><span>WhatsApp Sales 3</span><span>${esc(contact.phone3)}</span></a>
-<a class="rayfancy-float-link" href="mailto:${esc(contact.email)}" data-track-event="email_click"><span>Direct Email</span><span>${esc(contact.email)}</span></a>
-<a class="rayfancy-float-cta" href="/contact#trade-inquiry" data-track-event="float_inquiry_form">ONLINE INQUIRY FORM →</a>
+<p class="rayfancy-float-title">${spanishPage?"Ventas en Wenzhou":"Wenzhou Export Desk"}</p>
+<p class="rayfancy-float-sub">${spanishPage?"Escríbanos por WhatsApp o consulte por un modelo.":"Chat with RayFancy sales on WhatsApp or send a model inquiry."}</p>
+<a class="rayfancy-float-link" href="${esc(contact.whatsapp1)}" target="_blank" rel="noopener" data-track-event="whatsapp_click_1"><span>WhatsApp ${spanishPage?"Ventas":"Sales"} 1</span><span>${esc(contact.phone1)}</span></a>
+<a class="rayfancy-float-link" href="${esc(contact.whatsapp2)}" target="_blank" rel="noopener" data-track-event="whatsapp_click_2"><span>WhatsApp ${spanishPage?"Ventas":"Sales"} 2</span><span>${esc(contact.phone2)}</span></a>
+<a class="rayfancy-float-link" href="${esc(contact.whatsapp3)}" target="_blank" rel="noopener" data-track-event="whatsapp_click_3"><span>WhatsApp ${spanishPage?"Ventas":"Sales"} 3</span><span>${esc(contact.phone3)}</span></a>
+<a class="rayfancy-float-link" href="mailto:${esc(contact.email)}" data-track-event="email_click"><span>${spanishPage?"Correo electrónico":"Direct Email"}</span><span>${esc(contact.email)}</span></a>
+<a class="rayfancy-float-cta" href="/contact${spanishPage?"?lang=es":""}#trade-inquiry" data-track-event="float_inquiry_form">${spanishPage?"FORMULARIO DE CONSULTA":"ONLINE INQUIRY FORM"} →</a>
 </div>
 </details>`;
 

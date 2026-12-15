@@ -84,7 +84,7 @@ export function seriesPages(products, domain) {
 <strong>${esc(p.model)}</strong><h3>${esc(i?p.nameEs:p.name)}</h3>
 ${p.features.includes("15A / 125V") ? "<p>15 A / 125 V</p>" : ""}
 ${isGuide ? `<p><a href="${routes(p.seriesKey)[i]}#${esc(p.slug)}">${i?"Ver serie":"View series"} ${p.seriesKey.toUpperCase()}</a></p>` : ""}
-<a href="${esc(inquiryUrl(p.series+" "+p.name+" ("+p.model+")","Bulk Order Inquiry"))}">${i?"Solicitar cotización":"Request a quote"} →</a></article>`).join("");
+<a href="${esc(inquiryUrl((i ? "Serie "+p.seriesKey.toUpperCase()+" · "+p.nameEs : p.series+" "+p.name)+" ("+p.model+")","Bulk Order Inquiry",lang))}">${i?"Solicitar cotización":"Request a quote"} →</a></article>`).join("");
       const html = `<!doctype html><html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} | RayFancy</title>
@@ -116,11 +116,11 @@ footer{margin-top:40px;padding-bottom:125px;border-top:1px solid #ddd}
 ${isGuide ? buyingGuide(items,i) : `<p><a href="${routes("usb")[i]}">${i?"Comparar tomacorrientes dobles con USB-A y tipo C":"Compare double outlets with USB-A and USB-C"} →</a></p>`}
 <a href="/downloads/RayFancy-US-118-Series-Catalog.pdf">${i?"Descargar catálogo":"Download catalog"} (PDF)</a></header>
 <h2>${i?"Modelos para distribuidores":"Models for distributors"}</h2>
-<p>${i?"Indique el código, el acabado, la cantidad estimada y el mercado de destino. El formulario de cotización está en inglés.":"Include the model code, finish, estimated quantity and destination market in your request."}</p>
+<p>${i?"Indique el código, el acabado, la cantidad estimada y el mercado de destino. Puede enviar su consulta en español.":"Include the model code, finish, estimated quantity and destination market in your request."}</p>
 <section>${cards}</section>
 <h2>${i?"Comparar otras series":"Compare other series"}</h2>
 <p>${Object.keys(guides).filter(k=>k!==key && k!=="usb").map(k=>`<a href="${routes(k)[i]}">${k.toUpperCase()} · ${guides[k][0][i]}</a>`).join(" &nbsp; / &nbsp; ")}</p>
-</main><footer><a href="/about">RayFancy · Wenzhou, China</a><a href="/contact#trade-inquiry">${i?"Contacto":"Contact"}</a><a href="/privacy">${i?"Privacidad":"Privacy"}</a></footer></body></html>`;
+</main><footer><a href="/about">RayFancy · Wenzhou, China</a><a href="${i?"/contact?lang=es":"/contact"}#trade-inquiry">${i?"Contacto":"Contact"}</a><a href="/privacy">${i?"Privacidad":"Privacy"}</a></footer></body></html>`;
       pages[path.slice(1)+".html"]={config,html};
     }
   }

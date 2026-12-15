@@ -668,7 +668,7 @@ function addRayFancyMetadata(html, title) {
   return next.replace("</head>", `<meta name="description" content="${description}">\n<meta property="og:title" content="${title}">\n<meta property="og:description" content="${description}">\n<style>\n  @font-face{font-family:'Azonix';src:url('/assets/fonts/Azonix.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}\n  .rayfancy-fb-qr{width:120px;height:120px;object-fit:contain;background:#fff;border:1px solid rgba(83,98,113,.18);padding:6px;margin-top:12px;}\n  .rayfancy-mobile-nav summary::-webkit-details-marker{display:none;}\n  .rayfancy-hero-bg{object-position:68% 48%;animation:none;will-change:auto;filter:saturate(1.04) contrast(1.03);}\n  .rayfancy-edge-section{position:relative;overflow:hidden;background:#fff!important;}\n  .rayfancy-edge-section::before{display:none;}\n  .rayfancy-edge-badge{position:relative;border:1px solid rgba(184,151,91,.34);border-left:5px solid #b8975b;background:#101010;padding:30px 36px;min-width:430px;width:calc(430px + max(24px,(100vw - 1280px)/2));margin-right:calc(-1 * max(24px,(100vw - 1280px)/2));box-shadow:0 28px 70px rgba(18,30,42,.18);}\n  .rayfancy-edge-kicker{display:block;font-family:var(--font-headline),'Times New Roman',serif;font-size:44px;line-height:1.02;color:#d2b06d;letter-spacing:0;}\n  .rayfancy-edge-note{display:block;margin-top:14px;font-size:12px;line-height:1.5;letter-spacing:.22em;text-transform:uppercase;color:rgba(248,246,240,.76);}\n  .rayfancy-application-image{object-fit:contain!important;object-position:center center!important;background:#f3eee3;}
   .rayfancy-quote-card{width:260px!important;padding:28px 32px!important;background:rgba(35,49,61,.82)!important;border-left:4px solid #b8975b;backdrop-filter:blur(8px);}\n  .rayfancy-quote-card p{font-family:Georgia,'Times New Roman',serif!important;font-size:18px!important;line-height:1.55!important;letter-spacing:.08em;color:#f8f6f0!important;}\n  .rayfancy-kpi-number{font-family:Azonix,serif!important;font-size:46px!important;line-height:.95!important;letter-spacing:.12em;color:#d2b06d!important;text-shadow:0 10px 32px rgba(184,151,91,.24);}\n  .rayfancy-kpi-label{font-size:11px!important;letter-spacing:.3em!important;color:#f4f0e6!important;}\n  .rayfancy-resource-label{font-size:13px!important;letter-spacing:.18em!important;}\n  .rayfancy-submit-button{display:inline-flex!important;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 28px!important;background:#b8975b!important;color:#fff!important;white-space:nowrap;border:1px solid rgba(16,24,32,.18);box-shadow:0 14px 34px rgba(184,151,91,.28);font-size:14px!important;letter-spacing:.16em!important;}\n  .rayfancy-submit-button:hover{background:#d2b06d!important;color:#fff!important;}\n  .rayfancy-footer-brand{font-family:Azonix,serif!important;font-size:32px!important;line-height:1!important;letter-spacing:.03em;font-weight:400!important;color:#d2b06d!important;}
   .rayfancy-footer-copy{font-style:italic!important;letter-spacing:.02em;}\n  .rayfancy-social-icon{width:56px!important;height:56px!important;display:inline-flex!important;align-items:center;justify-content:center;border-color:transparent!important;color:#d2b06d!important;box-shadow:none!important;}\n  .rayfancy-social-icon .material-symbols-outlined{font-size:34px!important;color:#d2b06d!important;}\n  .rayfancy-footer-heading{font-size:18px!important;letter-spacing:.24em!important;color:#c8b27a!important;}\n  .rayfancy-footer-link{font-size:14px!important;line-height:1.45!important;color:#b4bfca!important;}
-  #main-nav{background:#fff!important;}\n  .rayfancy-header-logo,.rayfancy-header-wordmark{filter:none;}\n  .rayfancy-nav-link{font-family:Montserrat,Arial,sans-serif!important;font-size:16px!important;line-height:1!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;}\n  .rayfancy-mobile-nav-link{font-family:Montserrat,Arial,sans-serif!important;font-size:15px!important;line-height:1.2!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;}\n  .rayfancy-site-footer{background:#1c1d18;color:#fff;padding:112px 64px 72px;}\n  .rayfancy-site-footer-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,2fr) 1fr 1fr;gap:64px;}\n  .rayfancy-site-footer-brand{font-family:Azonix,Montserrat,Arial,sans-serif;font-size:34px;line-height:1;font-weight:400;letter-spacing:.03em;color:#d2b06d;margin-bottom:28px;}\n  .rayfancy-site-footer-copy{max-width:430px;color:rgba(255,255,255,.70);font-size:16px;line-height:1.62;font-style:italic;margin:0 0 42px;}\n  .rayfancy-site-footer-icons{display:flex;gap:20px;align-items:center;}\n  .rayfancy-footer-icon-link{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;color:#d2b06d;text-decoration:none;border:0;background:transparent;}\n  .rayfancy-footer-icon-link:hover{color:#fff;}\n  .rayfancy-footer-icon{font-size:34px!important;line-height:1!important;}\n  .rayfancy-site-footer-heading{font-family:Montserrat,Arial,sans-serif;font-size:14px;line-height:1;letter-spacing:.28em;color:#d2b06d;margin:0 0 32px;font-weight:700;}\n  .rayfancy-site-footer-link{display:block;color:rgba(255,255,255,.72);font-size:15px;line-height:1.45;text-decoration:none;margin:0 0 18px;}\n  .rayfancy-site-footer-link:hover{color:#fff;}\n  .rayfancy-site-footer-bottom{max-width:1280px;margin:88px auto 0;padding-top:34px;border-top:1px solid rgba(255,255,255,.12);}\n  .rayfancy-site-footer-bottom p{font-family:Montserrat,Arial,sans-serif;font-size:11px;line-height:1.4;letter-spacing:.12em;color:rgba(255,255,255,.42);margin:0;}\n  @keyframes rayfancyHeroDrift{from{transform:scale(1.02) translate3d(0,0,0);}to{transform:scale(1.08) translate3d(-18px,10px,0);}}\n  @media (prefers-reduced-motion: reduce){.rayfancy-hero-bg{animation:none;}}\n  @media (max-width: 1120px){.text-label-caps{font-size:10px!important;}.rayfancy-nav-link{font-size:14px!important}.rayfancy-kpi-number{font-size:40px!important;}.rayfancy-edge-kicker{font-size:36px;}.rayfancy-edge-badge{min-width:360px;width:calc(360px + 24px);margin-right:-24px;padding:26px 30px;}.rayfancy-site-footer{padding:86px 32px 56px}.rayfancy-site-footer-grid{grid-template-columns:1fr 1fr;gap:48px}.rayfancy-site-footer-brand-col{grid-column:1 / -1;}}\n  @media (max-width: 768px){.px-margin-desktop{padding-left:20px!important;padding-right:20px!important}.text-display-lg{font-size:42px!important;line-height:50px!important}.text-headline-lg{font-size:34px!important;line-height:42px!important}.rayfancy-hero-bg{object-position:72% 50%;}.rayfancy-application-image{object-fit:contain!important;object-position:center center!important;background:#f3eee3;}.rayfancy-site-footer{padding:66px 24px 48px}.rayfancy-site-footer-grid{grid-template-columns:1fr;gap:38px}.rayfancy-site-footer-bottom{margin-top:52px}}
+  #main-nav{background:#fff!important;}\n  .rayfancy-header-logo,.rayfancy-header-wordmark{filter:none;}\n  .rayfancy-nav-link{font-family:Montserrat,Arial,sans-serif!important;font-size:16px!important;line-height:1!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;}\n  .rayfancy-mobile-nav-link{font-family:Montserrat,Arial,sans-serif!important;font-size:15px!important;line-height:1.2!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;}\n  .rayfancy-site-footer{background:#1c1d18;color:#fff;padding:112px 64px 72px;}\n  .rayfancy-site-footer-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,2fr) 1fr 1fr;gap:64px;}\n  .rayfancy-site-footer-brand{font-family:Azonix,Montserrat,Arial,sans-serif;font-size:34px;line-height:1;font-weight:400;letter-spacing:.03em;color:#d2b06d;margin-bottom:28px;}\n  .rayfancy-site-footer-copy{max-width:430px;color:rgba(255,255,255,.70);font-size:16px;line-height:1.62;font-style:italic;margin:0 0 42px;}\n  .rayfancy-site-footer-icons{display:flex;gap:20px;align-items:center;}\n  .rayfancy-footer-icon-link{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;color:#d2b06d;text-decoration:none;border:0;background:transparent;}\n  .rayfancy-footer-icon-link:hover{color:#fff;}\n  .rayfancy-footer-icon{font-size:34px!important;line-height:1!important;}\n  .rayfancy-site-footer-heading{font-family:Montserrat,Arial,sans-serif;font-size:14px;line-height:1;letter-spacing:.28em;color:#d2b06d;margin:0 0 32px;font-weight:700;}\n  .rayfancy-site-footer-link{display:block;color:rgba(255,255,255,.72);font-size:15px;line-height:1.45;text-decoration:none;margin:0 0 18px;}\n  .rayfancy-site-footer-link:hover{color:#fff;}\n  .rayfancy-site-footer-bottom{max-width:1280px;margin:88px auto 0;padding-top:34px;border-top:1px solid rgba(255,255,255,.12);}\n  .rayfancy-site-footer-bottom p{font-family:Montserrat,Arial,sans-serif;font-size:11px;line-height:1.4;letter-spacing:.12em;color:rgba(255,255,255,.42);margin:0;}\n  @keyframes rayfancyHeroDrift{from{transform:scale(1.02) translate3d(0,0,0);}to{transform:scale(1.08) translate3d(-18px,10px,0);}}\n  @media (prefers-reduced-motion: reduce){.rayfancy-hero-bg{animation:none;}}\n  @media (max-width: 1120px){.text-label-caps{font-size:10px!important;}.rayfancy-nav-link{font-size:14px!important}.rayfancy-kpi-number{font-size:40px!important;}.rayfancy-edge-kicker{font-size:36px;}.rayfancy-edge-badge{min-width:360px;width:calc(360px + 24px);margin-right:-24px;padding:26px 30px;}.rayfancy-site-footer{padding:86px 32px 56px}.rayfancy-site-footer-grid{grid-template-columns:1fr 1fr;gap:48px}.rayfancy-site-footer-brand-col{grid-column:1 / -1;}}\n  @media (max-width: 768px){.px-margin-desktop{padding-left:20px!important;padding-right:20px!important}.text-display-lg{font-size:42px!important;line-height:50px!important}.text-headline-lg{font-size:34px!important;line-height:42px!important}.rayfancy-hero-bg{object-position:72% 50%;}.rayfancy-application-image{object-fit:contain!important;object-position:center center!important;background:#f3eee3;}.rayfancy-site-footer{padding:66px 24px 48px}.rayfancy-site-footer-grid{grid-template-columns:1fr;gap:38px}.rayfancy-site-footer-bottom{margin-top:52px}
   .rayfancy-quote-card{width:220px!important;padding:22px 24px!important}.rayfancy-kpi-number{font-size:32px!important;}.rayfancy-social-icon{width:48px!important;height:48px!important;}}\n</style>\n</head>`);
 }
 
@@ -1305,6 +1305,51 @@ function tuneContactPage(html) {
         const statusBox = document.querySelector('[data-inquiry-status]');
         const turnstileBox = document.querySelector('[data-turnstile-widget]');
         let turnstileWidgetId = null;
+        const spanishInquiry = new URLSearchParams(location.search).get('lang') === 'es';
+        const localized = (en, es) => spanishInquiry ? es : en;
+        if (form) {
+            form.lang = spanishInquiry ? 'es' : 'en';
+            form.style.scrollMarginTop = '110px';
+            const labels = {
+                full_name: ['NOMBRE COMPLETO', 'Nombre y apellido'],
+                company: ['EMPRESA (OPCIONAL)', 'Nombre de su empresa'],
+                email: ['CORREO ELECTRÓNICO', 'compras@empresa.com'],
+                inquiry_type: ['TIPO DE CONSULTA'],
+                message: ['MENSAJE', '¿Qué modelos, acabados o muestras necesita?'],
+                country: ['PAÍS O REGIÓN', 'Mercado de destino'],
+                quantity: ['CANTIDAD ESTIMADA', 'Unidades por modelo'],
+                product_interest: ['PRODUCTO DE INTERÉS', 'Por ejemplo, A2-G-18 o A5 USB-C']
+            };
+            for (const [name, [text, hint]] of Object.entries(labels)) {
+                const input = form.elements.namedItem(name);
+                if (!input) continue;
+                input.id = 'rf-trade-' + name;
+                const label = input.parentElement.querySelector('label');
+                if (label) {
+                    label.htmlFor = input.id;
+                    label.textContent = (spanishInquiry ? text : label.textContent) + (input.required ? ' *' : '');
+                }
+                if (spanishInquiry && hint) input.placeholder = hint;
+                if (spanishInquiry && input.required) {
+                    input.addEventListener('invalid', () => {
+                        input.setCustomValidity(input.validity.valueMissing ? 'Complete este campo.' :
+                          input.validity.typeMismatch ? 'Ingrese un correo electrónico válido.' : '');
+                    });
+                    input.addEventListener('input', () => input.setCustomValidity(''));
+                }
+            }
+            if (spanishInquiry) {
+                const title = form.parentElement.querySelector('h2');
+                if (title) { title.lang = 'es'; title.textContent = 'Consulta comercial'; }
+                const names = ['Cotización al por mayor','Solicitud de cuenta comercial','Documentación de producto','Diseño personalizado','Otra consulta'];
+                Array.from(form.elements.namedItem('inquiry_type').options).forEach((o, i) => {
+                    o.value = o.value;
+                    o.textContent = names[i] || o.textContent;
+                });
+                const submit = form.querySelector('button[type="submit"]');
+                if (submit) submit.firstChild.textContent = 'ENVIAR CONSULTA';
+            }
+        }
 
         function setInquiryStatus(message, type) {
             if (!statusBox) return;
@@ -1316,6 +1361,7 @@ function tuneContactPage(html) {
             if (!turnstileBox || !window.turnstile || !siteKey) return;
             turnstileWidgetId = window.turnstile.render(turnstileBox, {
                 sitekey: siteKey,
+                language: spanishInquiry ? 'es' : 'auto',
                 callback: function () {
                     setInquiryStatus('', 'idle');
                 }
@@ -1325,7 +1371,7 @@ function tuneContactPage(html) {
         async function loadInquiryConfig() {
             try {
                 const response = await fetch('/api/inquiry', { headers: { Accept: 'application/json' } });
-                if (!response.ok) return;
+                if (!response.ok) throw new Error('Configuration unavailable');
                 const config = await response.json();
                 if (window.turnstile) {
                     renderTurnstile(config.turnstileSiteKey);
@@ -1335,7 +1381,7 @@ function tuneContactPage(html) {
                     });
                 }
             } catch (error) {
-                setInquiryStatus('Security check is temporarily unavailable. Please try again later or email rayfancycn@gmail.com.', 'error');
+                setInquiryStatus(localized('Security check is temporarily unavailable. Please try again later or email rayfancycn@gmail.com.', 'La verificación no está disponible. Intente más tarde o escriba a rayfancycn@gmail.com.'), 'error');
             }
         }
 
@@ -1348,16 +1394,16 @@ function tuneContactPage(html) {
 
                 if (!form.reportValidity()) return;
                 if (!form.querySelector('[name="cf-turnstile-response"]')?.value) {
-                    setInquiryStatus('Please complete the security check before submitting.', 'error');
+                    setInquiryStatus(localized('Please complete the security check before submitting.', 'Complete la verificación de seguridad antes de enviar.'), 'error');
                     return;
                 }
 
                 if (button) {
                     button.disabled = true;
-                    button.innerHTML = 'SENDING...';
+                    button.innerHTML = localized('SENDING...', 'ENVIANDO...');
                     button.classList.replace('bg-obsidian-black', 'bg-heritage-gold');
                 }
-                setInquiryStatus('Sending your inquiry...', 'info');
+                setInquiryStatus(localized('Sending your inquiry...', 'Enviando su consulta...'), 'info');
 
                 try {
                     const data = new FormData(form);
@@ -1372,12 +1418,14 @@ function tuneContactPage(html) {
                         throw new Error(result.error || 'Submission failed. Please try again.');
                     }
                     form.reset();
+                    form.querySelector('#rayfancy-prefill-banner')?.remove();
                     if (window.turnstile && turnstileWidgetId !== null) {
                         window.turnstile.reset(turnstileWidgetId);
                     }
-                    setInquiryStatus('Thank you. We have received your inquiry and will reply by email or WhatsApp soon.', 'success');
+                    setInquiryStatus(localized('Thank you. We have received your inquiry and will reply by email or WhatsApp soon.', 'Gracias. Hemos recibido su consulta. Le responderemos por correo electrónico o WhatsApp.'), 'success');
                 } catch (error) {
-                    setInquiryStatus(error.message || 'Submission failed. Please try again or email rayfancycn@gmail.com.', 'error');
+                    setInquiryStatus(localized(error.message || 'Submission failed. Please try again or email rayfancycn@gmail.com.',
+                      'No se pudo enviar la consulta. Revise los campos y la verificación o escriba a rayfancycn@gmail.com.'), 'error');
                     if (window.turnstile && turnstileWidgetId !== null) {
                         window.turnstile.reset(turnstileWidgetId);
                     }
