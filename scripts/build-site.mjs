@@ -769,7 +769,7 @@ function optimizeHeadResourceHints(html) {
 
 function buildPrivacyPage() {
   const title = "Privacy Policy | RayFancy";
-  const updatedDate = "July 2, 2026";
+  const updatedDate = "December 15, 2026";
   const nav = unifiedNavigation("");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -852,6 +852,7 @@ ${nav}
 <h3>Information you submit</h3>
 <p>When you contact us, submit an inquiry, or request product information, we may collect your name, company name, email address, phone or WhatsApp number, country or region, product interest, estimated quantity, project details, and any message or attachment you choose to provide.</p>
 <h3>Technical information</h3>
+<p>To understand which catalog pages lead to inquiries, we temporarily keep a referring service category and the first catalog or website path in this browser tab. We use this information for up to 30 minutes. If you send an inquiry, those two labels are included with the submission page. These labels exclude full referral links, search terms and query strings. We skip this attribution when Global Privacy Control or Do Not Track is enabled.</p>
 <p>Like many company websites, we may collect limited technical information such as browser type, device information, pages visited, referral source, approximate location, and security logs. This information helps us keep the website stable and understand how visitors use it.</p>
 </div>
 <div class="rayfancy-policy-section">
@@ -1360,7 +1361,7 @@ function tuneContactPage(html) {
 
                 try {
                     const data = new FormData(form);
-                    data.set('source_page', window.location.pathname || '/contact.html');
+                    data.set('source_page', window.rfInquiryPage?.() || window.location.pathname || '/contact.html');
                     const response = await fetch(form.action, {
                         method: 'POST',
                         headers: { Accept: 'application/json' },
@@ -1669,6 +1670,44 @@ const productsData = JSON.parse(
 );
 const getImageDimensions = await buildImageDimensionsMap(publicDir);
 
+// No third-party calls, visitor identifiers, raw URLs or free-form campaign values.
+function inquirySource(paths) {
+  const page = location.pathname.replace(/\/$/, "") || "/";
+  if (!paths.includes(page) || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+  const storageKey = "rf-inquiry-v1";
+  const groups = {
+    Google: ["google.com","google.com.co","google.com.ec","google.com.pe","google.com.bo","google.cl","google.com.ar","google.com.ve","google.com.br"],
+    Bing: ["bing.com"], ChatGPT: ["chatgpt.com","chat.openai.com"],
+    Perplexity: ["perplexity.ai"], Gemini: ["gemini.google.com"],
+    Copilot: ["copilot.microsoft.com"], Claude: ["claude.ai"],
+    LinkedIn: ["linkedin.com"], Facebook: ["facebook.com","fb.com"]
+  };
+  const allowed = [...Object.keys(groups), "Other", "Unknown"];
+  const now = Date.now();
+  let source = "Unknown";
+  let landing = page;
+  try {
+    const ref = document.referrer && new URL(document.referrer);
+    if (ref && ref.origin !== location.origin) {
+      const host = ref.hostname.replace(/^www\./,"");
+      source = Object.keys(groups).find(k=>groups[k].includes(host)) || "Other";
+    }
+    const hint = new URLSearchParams(location.search).get("utm_source")?.toLowerCase();
+    if (source === "Unknown" && hint === "chatgpt.com") source = "ChatGPT";
+    let started = now;
+    try {
+      const prev = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+      if (prev && source === "Unknown" && allowed.includes(prev.source) && paths.includes(prev.landing)
+          && Number.isFinite(prev.started) && now >= prev.started && now - prev.started < 1800000) {
+        ({source, landing, started} = prev);
+      }
+      sessionStorage.setItem(storageKey, JSON.stringify({source, landing, started}));
+    } catch { /* Restricted storage never blocks the form. */ }
+    window.rfInquiryPage = () => Date.now() - started < 1800000
+      ? page + " | ref=" + source + " | entry=" + landing : page;
+  } catch { /* Keep the default source path. */ }
+}
+
 async function postProcessBuiltPage(rawHtml, name) {
   let html = rawHtml;
   if (name === "index.html") {
@@ -1709,6 +1748,11 @@ for (const page of pages) {
 }
 builtPages.set("privacy.html", await postProcessBuiltPage(buildPrivacyPage(), "privacy.html"));
 
+const publicPaths = Object.values(PAGE_SEO_CONFIG).map(c => c.path);
+for (const [name, html] of builtPages) {
+  const sourceScript = `<script id="rf-inquiry-source">(${inquirySource.toString()})(${JSON.stringify(publicPaths)});</script>`;
+  builtPages.set(name, html.replace("</body>", sourceScript + "</body>"));
+}
 const compiledTailwindCss = compileStaticTailwindForSite(builtPages);
 for (const [name, html] of builtPages) {
   builtPages.set(name, stripTailwindCdnAndLinkCompiledCss(html));

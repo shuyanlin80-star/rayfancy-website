@@ -349,7 +349,7 @@ export function upgradeHomeInquiryForm(html, contact) {
       setStatus('Sending your inquiry...', 'info');
       try {
         const data = new FormData(form);
-        data.set('source_page', window.location.pathname || '/');
+        data.set('source_page', window.rfInquiryPage?.() || window.location.pathname || '/');
         const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
         const body = await res.json().catch(function () { return {}; });
         if (!res.ok) throw new Error(body.error || 'Submission failed. Please try again.');
@@ -1080,6 +1080,10 @@ ${cardsHtml}
 </section>
 
 <!-- Section 2: Slim Sticky Bar with Collapsible Product Selection Drawer (Hidden by Default) -->
+<nav aria-label="USB buying guides" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;padding:20px 5%;text-decoration:underline;text-underline-offset:4px">
+<a href="/double-wall-outlets-usb-a-usb-c">Compare double outlets with USB-A and USB-C</a>
+<a lang="es" href="/es-tomacorriente-doble-usb-a-tipo-c">Comparar tomacorrientes dobles con USB-A y tipo C</a>
+</nav>
 <div id="verified-models" class="sticky top-16 z-30 bg-surface/95 backdrop-blur-sm border-b border-slate-gray/15">
 <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-3.5">
 <div class="flex flex-wrap items-center justify-between gap-4">

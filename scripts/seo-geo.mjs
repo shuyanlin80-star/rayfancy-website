@@ -1,9 +1,10 @@
 // SEO & GEO (Generative Engine Optimization) build module for RayFancy.
 // Aligned with the official RayFancy US Standard 118 Modular System Catalog (A8, 118 A6, A5, A2, 118 SKD & Accessories).
 
-export const LAST_MODIFIED_DATE = "2026-12-14";
+export const LAST_MODIFIED_DATE = "2026-12-15";
 function modified(config) {
-  return config.models || ["/", "/products", "/projects"].includes(config.path) ? LAST_MODIFIED_DATE : "2026-12-13";
+  if (config.models || ["/products","/privacy"].includes(config.path)) return LAST_MODIFIED_DATE;
+  return ["/","/projects"].includes(config.path) ? "2026-12-14" : "2026-12-13";
 }
 
 export const B2B_PROCUREMENT_FAQS = [
