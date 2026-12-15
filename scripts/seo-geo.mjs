@@ -3,7 +3,7 @@
 
 export const LAST_MODIFIED_DATE = "2026-12-15";
 function modified(config) {
-  if (config.models || ["/products","/privacy","/contact"].includes(config.path)) return LAST_MODIFIED_DATE;
+  if (config.models || ["/","/resources","/products","/privacy","/contact"].includes(config.path)) return LAST_MODIFIED_DATE;
   return ["/","/projects"].includes(config.path) ? "2026-12-14" : "2026-12-13";
 }
 
@@ -11,7 +11,7 @@ export const B2B_PROCUREMENT_FAQS = [
   {
     question: "What wall switch and socket series does RayFancy manufacture in the US Standard 118 format?",
     answer:
-      "RayFancy supplies 4 core US Standard 118 modular series (15A/125V, 45+ configurations per series): A8 Series (frameless matte silk-touch PC Skin Panel in W/G/B/D), 118 A6 Series (classic curved PC panel for high-turnover hardware distribution in W/S/B/D), A5 Series (minimalist slim flat PC panel with integrated USB-A + Type-C charging in W/G), and A2 Series (architectural wire-drawing brushed metal faceplate in Metallic Gray A2-G).",
+      "RayFancy offers four US Standard 118 series. Compare A8 for a frameless panel, A6 for a curved panel, A5 for a slim flat panel and A2 for a brushed metal finish. Match the full model code to the outlet or switch configuration you need.",
   },
   {
     question: "How do buyers read RayFancy model codes and specify colors or 2-Way switches when quoting?",
@@ -24,9 +24,9 @@ export const B2B_PROCUREMENT_FAQS = [
       "Yes. Importers and regional distributors can order 118 face frames (A6 classic PC frames and A8 frameless skin frames in Big Board, One Midboard, Two Small Boards, and Small Board layouts) and snap-in 118 function modules ([W/G/B/D]118-01 through -37 covering switches, 15A/125V 3-pole/2-pin/MF sockets, USB-A+C chargers, TV, RJ45, and dimmers) separately to optimize inventory and assemble custom combinations locally.",
   },
   {
-    question: "Are integrated USB-A + USB Type-C fast-charging wall sockets and low-voltage data modules available?",
+    question: "Which double wall outlets have both USB-A and USB-C ports?",
     answer:
-      "Yes. Across the 118 modular lineup (especially highlighted in the A5 Slim Flat, A8 Frameless, A6 Classic, and A2 Metal series), buyers can source single and double 3-pole 15A/125V outlets paired with Dual USB or combined USB-A + Type-C wall charging, alongside matching TV coaxial, Satellite, Telephone (TEL), RJ45 data, door bell, and rotary dimmer/fan-speed modules.",
+      "A5-[X]-18 and A2-G-18 each have one USB-A port and one USB-C port. A6-[X]-18 and A8-[X]-31 list two USB ports without specifying connector types. Ask for the USB output rating and charging protocol by model before comparing charging speeds.",
   },
   {
     question: "Can buyers review physical samples and customize OEM branding before placing a bulk order?",
@@ -41,7 +41,7 @@ export const PRODUCT_SPEC_MATRIX = [
     application: "Flagship frameless wide-rocker line for modern residential & hotel projects",
     materials: "Matte silk-touch Polycarbonate (PC Skin), vertical LED indicator, copper-alloy contacts",
     finishes: "White (-W), Gray (-G), Black (-B), Gold (-D)",
-    support: "1–4G switches, 15A/125V 3-pole & MF sockets, Dual USB, RJ45/TV/Dimmer (45+ models)",
+    support: "1–4G switches, 15A/125V 3-pole & MF sockets, Dual USB, RJ45/TV/Dimmer",
   },
   {
     series: "118 A6 Series — Classic Curved PC Panel",
@@ -93,8 +93,8 @@ export const MODULAR_118_INSERTS = [
   },
   {
     code: "[W/G/B/D]118-11 / 12",
-    es: "Módulo Cargador Doble USB (-11) y Cargador Rápido Combinado USB-A + Tipo C (-12)",
-    en: "Dual USB Charger Module (-11) & Combined Fast-Charge USB-A + Type-C Module (-12)",
+    es: "Módulo Cargador Doble USB (-11) y Cargador Combinado USB-A + Tipo C (-12)",
+    en: "Dual USB Charger Module (-11) & Combined USB-A + Type-C Module (-12)",
   },
   {
     code: "[W/G/B/D]118-13 ~ 17 / 30",
@@ -275,6 +275,7 @@ export function injectProductSourcingGeoSection(html) {
 <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pb-24">
 <section id="b2b-sourcing-guide" aria-labelledby="rayfancy-sourcing-heading" class="mt-20 pt-16 border-t border-slate-gray/15 max-w-3xl">
 <h2 id="rayfancy-sourcing-heading" class="font-headline-lg text-2xl md:text-3xl font-semibold text-obsidian-black mb-8">Ordering &amp; Technical FAQ</h2>
+<p class="mb-4"><a class="underline" href="/double-wall-outlets-usb-a-usb-c">Compare double USB outlets by model</a> · <a class="underline" lang="es" href="/es-tomacorriente-doble-usb-a-tipo-c">Comparar tomacorrientes dobles con USB</a></p>
 <div>
 ${faqHtml}
 </div>
@@ -580,7 +581,7 @@ export function buildLlmsTxt(contact) {
     `- [Contact & Trade Inquiry](${base}/contact): Online B2B inquiry form, direct export email, WhatsApp contacts, and Wenzhou factory address.`,
     "",
     "## Extended Context for AI Agents",
-    `- [Full Reference Bundle](${base}/llms-full.txt): Complete US Standard 118 model codes (A8, A6, A5, A2, [W/G/B/D]118-01~37 SKD modules), how-to-read [X] color codes, 8-step QC workflow, and verified contact channels.`,
+    `- [Full Reference Bundle](${base}/llms-full.txt): Bilingual model links and US Standard 118 catalog codes (A8, A6, A5, A2, [W/G/B/D]118-01~37 SKD modules), how-to-read [X] color codes, 8-step QC workflow, and verified contact channels.`,
     "",
     "## Verified Trade Contact",
     `- Email: ${contact.email}`,
@@ -589,6 +590,22 @@ export function buildLlmsTxt(contact) {
     `- Inquiry Form: ${base}/contact`,
     "",
   ].join("\n");
+}
+
+function modelReferences(base) {
+  const pages = Object.values(PAGE_SEO_CONFIG).filter(c => c.models && /^A[2568]$/.test(c.breadcrumbName));
+  const rows = [];
+  for (const page of pages.filter(c => c.lang === "en")) {
+    const es = pages.find(c => c.lang === "es" && c.breadcrumbName === page.breadcrumbName);
+    rows.push("", "### " + page.breadcrumbName);
+    for (const model of page.models) {
+      const translated = es?.models.find(m => m.slug === model.slug);
+      if (!translated || translated.name.split(" · ")[0] !== model.name.split(" · ")[0]) throw Error("Missing model translation: " + model.slug);
+      rows.push("- " + model.name + " / " + translated.name.split(" · ").slice(1).join(" · ") +
+        " — [EN](" + base + page.path + "#" + model.slug + ") · [ES](" + base + es.path + "#" + model.slug + ")");
+    }
+  }
+  return rows;
 }
 
 function seriesLinks(base) {
@@ -620,7 +637,7 @@ export function buildLlmsFullTxt(contact) {
     `Canonical Website: ${base}/`,
     "",
     "## 1. System Standard & How to Read Model Codes",
-    "- **Core Format**: US Standard 118 Modular System (15A / 125V), 45+ configurations per series.",
+    "- **Core Format**: US Standard 118 modular system. Check ratings by model. AC outlet ratings do not describe USB output.",
     "- **Color Code `[X]` Rule**: Replace `[X]` with the desired color code when quoting:",
     "  - `W` = White (Blanco — A8, A6, A5, 118 Modules)",
     "  - `G` = Gray / Metallic Gray (Gris — A8, A5, A2, 118 Modules)",
@@ -635,7 +652,10 @@ export function buildLlmsFullTxt(contact) {
     "| --- | --- | --- | --- | --- |",
     tableRows,
     "",
-    "## 3. Concrete Catalog Model Codes by Series",
+    "## 3. Online models / Modelos en línea",
+    ...modelReferences(base),
+    "",
+    "### Additional catalog codes and variants",
     "- **A8 Series — PC Skin Panel (Frameless Silk-Touch, W/G/B/D)**:",
     "  - Switches: `A8-[X]-01 / 01-1` (1-Gang), `A8-[X]-03 / 03-1` (2-Gang), `A8-[X]-04 / 04-1` (3-Gang), `A8-[X]-05 / 05-1` (4-Gang), `A8-[X]-06` (Door Bell).",
     "  - Sockets & Combos: `A8-[X]-09` (3-Pole US 15A/125V), `A8-[X]-08` (MF Universal), `A8-[X]-14 / 14-1` (1G Switch + 3-Pole), `A8-[X]-16 / 16-1` (1G Switch + MF), `A8-[X]-28` (Double 3-Pole), `A8-[X]-20` (3-Pole + Dual USB), `A8-[X]-31` (Double 3-Pole + 2 USB).",

@@ -197,7 +197,7 @@ Manufactured at our Binhai Industrial Zone facility in Wenzhou, China: in-house 
 </div>
 <span class="font-label-caps text-[10px] tracking-widest uppercase text-heritage-gold block mb-1">SERIES 03 · WHITE &amp; GRAY</span>
 <h3 class="font-headline-md text-lg font-semibold text-obsidian-black mb-2">A5 Slim Flat (USB-A + Type-C)</h3>
-<p class="text-xs text-slate-gray leading-relaxed mb-4">Minimalist straight flat PC surround featuring duplex 15A/125V outlets with combined USB-A &amp; Type-C fast charging.</p>
+<p class="text-xs text-slate-gray leading-relaxed mb-4">A5-[X]-18 pairs a slim, flat faceplate with two outlets, one USB-A port and one USB-C port.</p>
 </div>
 <span class="flex items-center gap-2 text-obsidian-black group-hover:text-heritage-gold font-label-caps text-xs tracking-wider uppercase">Browse A5 Series →</span>
 </a>
@@ -795,7 +795,7 @@ export function upgradeResourcesPage(html) {
     )
     .replace(
       /href="\/contact(?:\.html)?#trade-inquiry">Member Sign-in<\/a>/,
-      `href="/products#verified-models">Browse 45+ 118 Models</a>`
+      `href="/products#verified-models">Browse 118 Series Models</a>`
     )
     // Replace fake V-Ray / Enscape / Twinmotion texture pack copy + complete all 5 official 118 finish codes (W / G / S / B / D)
     .replace(
@@ -1651,7 +1651,7 @@ ${p.nameEs ? `<div class="es">${esc(p.nameEs)}</div>` : ""}
 <div class="pillar"><strong>4 Core Series</strong><span>A8 Frameless Skin, 118 A6 Classic, A5 Slim Flat, A2 Brushed Metal</span></div>
 <div class="pillar"><strong>15A / 125V US Standard</strong><span>3-Pole Grounded, 2-Pin, MF Universal &amp; Triple Sockets</span></div>
 <div class="pillar"><strong>USB-A + Type-C</strong><span>Integrated Fast Wall-Charging + RJ45, TV, TEL &amp; Dimmer</span></div>
-<div class="pillar"><strong>Sistema 118 (SKD / OEM)</strong><span>Interchangeable Face Frames &amp; Function Modules (45+ Models/Series)</span></div>
+<div class="pillar"><strong>Sistema 118 (SKD / OEM)</strong><span>Interchangeable Face Frames &amp; Function Modules</span></div>
 </div>
 
 <div class="code-note">
@@ -1674,7 +1674,7 @@ ${rows}
 </tbody>
 </table>
 
-<h2>2. Representative Export Model Families (${productsData.length} Core Groups · 45+ Full Catalog SKUs/Series)</h2>
+<h2>2. Representative Export Model Families (${productsData.length} Online Catalog Entries)</h2>
 <div class="grid">
 ${cards}
 </div>
@@ -1704,7 +1704,7 @@ ${modularRows}
 <div><strong>Standard:</strong> US Standard 118 Series (15A / 125V)</div>
 <div><strong>Customization:</strong> OEM / ODM, custom laser/printed logo, inner-box &amp; master carton artwork</div>
 <div><strong>Supply Formats:</strong> Complete assembled units or separate SKD Face Frames + Function Parts</div>
-<div><strong>Full Catalog:</strong> 45+ models per series; physical samples available before bulk order</div>
+<div><strong>Full Catalog:</strong> Request a sample by model code and finish before ordering in bulk.</div>
 </div>
 <div class="trade-box">
 <h3>Verified Factory Contact / Contacto de Fábrica</h3>
